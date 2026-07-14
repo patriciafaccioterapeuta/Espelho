@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espelho — Fase 2: Compreensão</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#1b1a2e; --ink-2:#252341; --gold:#c9a15d; --gold-soft:#e6d1a3;
+    --parchment:#f6f1e6; --parchment-dim:#e9e0cc; --muted:#9995b8;
+    --ansioso:#b5563f; --evitativo:#4c6b8a; --desorganizado:#7a4c8a; --seguro:#4c8a6b;
+    --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--body);background:radial-gradient(ellipse at top, #2a2748 0%, var(--ink) 55%, #131223 100%);color:var(--parchment);min-height:100vh;padding:32px 16px 80px;}
+  .wrap{max-width:780px;margin:0 auto;}
+  .brand{text-align:center;margin-bottom:28px;}
+  .brand .mirror{width:46px;height:58px;margin:0 auto 10px;border:1.5px solid var(--gold);border-radius:50% 50% 46% 46%;position:relative;}
+  .brand .mirror::after{content:"";position:absolute;bottom:-10px;left:50%;width:1px;height:10px;background:var(--gold);transform:translateX(-50%);}
+  h1.title{font-family:var(--display);font-weight:400;font-size:2rem;letter-spacing:0.01em;margin:0 0 6px;color:var(--parchment);}
+  .subtitle{color:var(--muted);font-size:0.95rem;letter-spacing:0.02em;}
+  .card{background:var(--ink-2);border:1px solid rgba(201,161,93,0.18);border-radius:4px;padding:28px 26px;margin-bottom:20px;animation:fadeIn .45s ease both;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .progress{display:flex;justify-content:space-between;align-items:center;margin:0 0 30px;font-size:0.68rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--muted);}
+  .progress .step{flex:1;text-align:center;position:relative;padding-bottom:10px;}
+  .progress .step::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:rgba(201,161,93,0.2);}
+  .progress .step.active{color:var(--gold-soft);}
+  .progress .step.active::after{background:var(--gold);}
+  .progress .step.done{color:var(--gold);}
+  p.lead{font-size:1.02rem;line-height:1.65;color:var(--parchment-dim);}
+  .field{margin-bottom:18px;}
+  label.small{display:block;font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+  input[type=text], input[type=file], textarea, select{width:100%;padding:12px 14px;border-radius:3px;border:1px solid rgba(201,161,93,0.3);background:var(--ink);color:var(--parchment);font-family:var(--body);font-size:0.98rem;}
+  textarea{resize:vertical;min-height:70px;line-height:1.5;}
+  input:focus, textarea:focus, select:focus{outline:2px solid var(--gold);outline-offset:1px;}
+  button.primary{background:var(--gold);color:var(--ink);border:none;padding:13px 26px;font-size:0.95rem;font-weight:600;border-radius:3px;cursor:pointer;font-family:var(--body);}
+  button.primary:hover{background:var(--gold-soft);}
+  button.primary:disabled{opacity:0.5;cursor:not-allowed;}
+  button.ghost{background:transparent;color:var(--muted);border:1px solid rgba(153,149,184,0.4);padding:12px 22px;border-radius:3px;cursor:pointer;font-family:var(--body);font-size:0.9rem;}
+  button.ghost:hover{color:var(--parchment);border-color:var(--parchment);}
+  .actions-row{display:flex;gap:12px;justify-content:flex-end;margin-top:24px;flex-wrap:wrap;}
+  .q-block{margin-bottom:26px;padding-bottom:22px;border-bottom:1px solid rgba(201,161,93,0.12);}
+  .q-block:last-child{border-bottom:none;}
+  .q-text{font-size:0.98rem;line-height:1.5;color:var(--parchment);margin-bottom:12px;}
+  .scale{display:flex;gap:8px;flex-wrap:wrap;}
+  .scale label{flex:1;min-width:64px;text-align:center;border:1px solid rgba(201,161,93,0.3);border-radius:3px;padding:9px 4px;cursor:pointer;font-size:0.78rem;color:var(--muted);}
+  .scale input{position:absolute;opacity:0;pointer-events:none;}
+  .scale input:checked + label{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600;}
+  .scale-caption{display:flex;justify-content:space-between;font-size:0.68rem;color:var(--muted);margin-top:6px;}
+  .section-eyebrow{font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+  .section-title{font-family:var(--display);font-size:1.4rem;font-weight:400;margin:0 0 16px;color:var(--parchment);}
+  .warn{background:rgba(181,86,63,0.15);border:1px solid rgba(181,86,63,0.4);color:#e3b3a3;padding:10px 14px;border-radius:3px;font-size:0.85rem;margin-bottom:16px;display:none;}
+  .upload-box{border:2px dashed rgba(201,161,93,0.4);border-radius:6px;padding:28px;text-align:center;cursor:pointer;margin-bottom:18px;}
+  .upload-box:hover{border-color:var(--gold);}
+  .upload-box.dragover{border-color:var(--gold);background:rgba(201,161,93,0.08);}
+  .anchor-box{background:rgba(201,161,93,0.08);border:1px solid rgba(201,161,93,0.35);padding:16px 18px;border-radius:3px;margin-bottom:18px;}
+  .anchor-box .eyebrow{color:var(--gold);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;}
+  .quote-hint{background:rgba(255,255,255,0.03);border-left:2px solid var(--gold);padding:10px 14px;margin-bottom:14px;font-size:0.88rem;color:var(--parchment-dim);font-style:italic;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:520px){.two-col{grid-template-columns:1fr;}}
+  .bar-row{margin-bottom:16px;}
+  .bar-label{display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:5px;color:var(--parchment-dim);}
+  .bar-track{height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-soft));border-radius:4px;}
+  .quote-block{margin-bottom:18px;}
+  .quote-block .q{font-size:0.82rem;color:var(--gold);margin-bottom:6px;line-height:1.4;}
+  .quote-block .a{font-size:0.93rem;color:var(--parchment-dim);line-height:1.6;border-left:2px solid rgba(201,161,93,0.35);padding-left:12px;font-style:italic;}
+  footer.disclaimer{font-size:0.75rem;color:var(--muted);text-align:center;margin-top:30px;line-height:1.6;max-width:580px;margin-left:auto;margin-right:auto;}
+  #resultsScreen{display:none;}
+  .attach-badge{display:inline-block;padding:5px 14px;border-radius:20px;font-size:0.78rem;font-weight:600;margin-bottom:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="mirror"></div>
+    <h1 class="title">Espelho</h1>
+    <div class="subtitle">Fase 2 · Compreensão — Por que sou assim?</div>
+  </div>
+
+  <div id="quizScreen">
+    <div class="progress" id="progressBar"></div>
+
+    <!-- INTRO / UPLOAD -->
+    <div class="card" id="screen-intro">
+      <p class="lead">Envie o PDF do seu Mapa de Sombras (Fase 1). Vamos ler os dados-chave automaticamente e usar como ponto de partida para aprofundar.</p>
+
+      <div class="upload-box" id="uploadBox" onclick="document.getElementById('pdfInput').click()">
+        <div style="font-size:2rem;margin-bottom:8px;">📄</div>
+        <div id="uploadLabel">Clique ou arraste seu PDF da Fase 1 aqui</div>
+        <input type="file" id="pdfInput" accept="application/pdf" style="display:none" onchange="handlePdfUpload(this.files[0])">
+      </div>
+      <div class="warn" id="warn-upload">Não consegui ler esse PDF automaticamente. Preencha os campos abaixo manualmente.</div>
+
+      <div id="confirmBlock" style="display:none;">
+        <div class="anchor-box" id="anchorPreview"></div>
+        <div class="two-col">
+          <div class="field"><label class="small">Nome</label><input type="text" id="f_nome"></div>
+          <div class="field"><label class="small">Apego</label>
+            <select id="f_apego"><option value="seguro">Seguro</option><option value="ansioso">Ansioso</option><option value="evitativo">Evitativo</option><option value="desorganizado">Desorganizado</option></select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label class="small">Crença dominante</label>
+            <select id="f_crenca"><option value="Escassez">Escassez</option><option value="Merecimento">Merecimento</option><option value="Pertencimento">Pertencimento</option><option value="Permissão">Permissão</option></select>
+          </div>
+          <div class="field"><label class="small">Arquétipo-sombra</label><input type="text" id="f_sombra" placeholder="ex: Bobo"></div>
+        </div>
+        <div class="field"><label class="small">Ponto de partida (Fase 1)</label><textarea id="f_comece" rows="2"></textarea></div>
+      </div>
+
+      <div class="actions-row">
+        <button class="ghost" onclick="skipToManual()">Preencher manualmente, sem PDF</button>
+        <button class="primary" id="btnIntroContinue" onclick="confirmAndStart()" disabled>Confirmar e continuar</button>
+      </div>
+    </div>
+
+    <!-- MÓDULO A -->
+    <div class="card" style="display:none" id="screen-1">
+      <div class="section-eyebrow">Módulo A · Parte 1 de 3</div>
+      <div class="section-title">Linha do Tempo de Crenças</div>
+      <div id="modAHint"></div>
+      <div id="quiz-modA"></div>
+      <div class="actions-row"><button class="ghost" onclick="goToStep(0)">Voltar</button><button class="primary" onclick="goToStep(2)">Continuar</button></div>
+    </div>
+
+    <!-- MÓDULO B -->
+    <div class="card" style="display:none" id="screen-2">
+      <div class="section-eyebrow">Módulo B · Parte 2 de 3</div>
+      <div class="section-title">Espelho dos Relacionamentos</div>
+      <p class="lead" style="margin-bottom:20px;">O jeito que você se relaciona costuma espelhar suas crenças mais profundas. Responda pensando nos seus vínculos em geral (amorosos, familiares, amizades).</p>
+      <div class="warn" id="warn-2">Responda todas as perguntas de escala para continuar.</div>
+      <div id="quiz-modB-scale"></div>
+      <div id="quiz-modB-open"></div>
+      <div class="actions-row"><button class="ghost" onclick="goToStep(1)">Voltar</button><button class="primary" onclick="validateModB()">Continuar</button></div>
+    </div>
+
+    <!-- MÓDULO C -->
+    <div class="card" style="display:none" id="screen-3">
+      <div class="section-eyebrow">Módulo C · Parte 3 de 3</div>
+      <div class="section-title">Diálogo com a Sombra</div>
+      <div id="modCHint"></div>
+      <div id="quiz-modC"></div>
+      <div class="actions-row"><button class="ghost" onclick="goToStep(2)">Voltar</button><button class="primary" onclick="finishEspelho()">Gerar meu Espelho</button></div>
+    </div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div id="resultsScreen">
+    <div class="result-header" style="text-align:center;margin-bottom:8px;">
+      <div class="section-eyebrow">Seu aprofundamento</div>
+      <h1 style="font-family:var(--display);font-size:2.2rem;margin:6px 0 2px;" id="resultName">Espelho</h1>
+      <div style="color:var(--muted);font-size:0.95rem;margin-bottom:22px;" id="resultDate"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-eyebrow">Contexto (Fase 1)</div>
+      <div class="section-title" style="font-size:1.2rem;">De onde partimos</div>
+      <div id="contextSummary"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-eyebrow">Módulo A</div>
+      <div class="section-title" style="font-size:1.2rem;">Linha do Tempo de Crenças</div>
+      <div id="resultModA"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-eyebrow">Módulo B</div>
+      <div class="section-title" style="font-size:1.2rem;">Espelho dos Relacionamentos</div>
+      <div id="resultModBBars"></div>
+      <div id="resultModBOpen"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-eyebrow">Módulo C</div>
+      <div class="section-title" style="font-size:1.2rem;">Diálogo com a Sombra</div>
+      <div id="resultModC"></div>
+    </div>
+
+    <footer class="disclaimer">Este material é um instrumento de autoconhecimento guiado para uso em processo de mentoria — as respostas são registradas na íntegra, sem interpretações automáticas adicionais, para leitura em conjunto com sua mentora.</footer>
+
+    <div class="actions-row no-print" style="justify-content:center;margin-top:26px;">
+      <button class="ghost" onclick="location.reload()">Refazer</button>
+      <button class="primary" onclick="downloadEspelhoPDF()">Baixar Espelho em PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* Perguntas da Fase 1 (mesmo texto exato) — usadas só para localizar as respostas abertas dentro do PDF importado */
+const fase1OpenQuestions = [
+  {id:'s1', text:'Alguém te convida para viajar daqui a 3 meses para o lugar dos seus sonhos. Qual seria sua resposta na hora, e o que você sentiria no corpo?'},
+  {id:'s2', text:'Pense no carro que você sonha em ter um dia. Agora pense no carro que você realmente acredita que vai conseguir ter. Descreva os dois — o que essa diferença (ou semelhança) revela pra você?'},
+  {id:'o1', text:'Como foi a sua infância, em poucas palavras?'},
+  {id:'o2', text:'Qual você sente que é o seu propósito de vida?'},
+  {id:'o3', text:'O que te impede de viver esse propósito hoje?'},
+  {id:'o4', text:'Liste as 10 coisas mais importantes para você hoje (pessoas, valores, objetos, sensações).'},
+  {id:'o5', text:'O que é sucesso, para você?'},
+];
+
+/* ======================= MÓDULO A ======================= */
+const modAQuestions = [
+  {id:'ta1', text:'Qual foi a primeira vez, ainda na infância ou adolescência, que você sentiu essa crença de {crenca} muito claramente?'},
+  {id:'ta2', text:'Existe alguém na sua família (pai, mãe, avós, ou quem te criou) que parecia ter essa mesma crença de {crenca}? Como isso aparecia nele(a)?'},
+  {id:'ta3', text:'Que situação, ao longo da sua vida, pareceu "provar" que essa crença de {crenca} era verdadeira?'},
+  {id:'ta4', text:'O que essa crença te protegeu de sentir, ao longo do tempo?'},
+  {id:'ta5', text:'Se pudesse voltar e dizer algo para a criança que viveu isso, o que diria?'},
+];
+
+/* ======================= MÓDULO B ======================= */
+const modBQuestions = [
+  {id:'tb1', tag:'busca', text:'Busco no outro uma sensação de segurança que sinto que me falta sozinho(a).'},
+  {id:'tb2', tag:'espera', text:'Espero que o outro perceba minhas necessidades sem que eu precise falar.'},
+  {id:'tb3', tag:'faz', text:'Tendo a me adaptar ao que o outro quer, mesmo quando não é o que eu realmente desejo.'},
+  {id:'tb4', tag:'busca', text:'Escolho pessoas que, de alguma forma, repetem uma dinâmica que já vivi na infância.'},
+  {id:'tb5', tag:'faz', text:'Quando alguém se aproxima demais, sinto vontade de recuar.'},
+  {id:'tb6', tag:'espera', text:'Quando alguém se afasta um pouco, entro em alerta ou ansiedade.'},
+  {id:'tb7', tag:'padrao', text:'Costumo testar as pessoas (sem avisar) para ver se elas realmente vão ficar.'},
+  {id:'tb8', tag:'faz', text:'Tenho dificuldade em expressar o que realmente sinto por medo da reação do outro.'},
+  {id:'tb9', tag:'espera', text:'Sinto que dou mais do que recebo nos meus relacionamentos mais próximos.'},
+  {id:'tb10', tag:'busca', text:'Escolho parceiros(as)/amizades que precisam ser "salvos" ou ajudados por mim.'},
+  {id:'tb11', tag:'padrao', text:'Termino relações ou amizades antes que a outra pessoa possa me abandonar primeiro.'},
+  {id:'tb12', tag:'espera', text:'Sinto que preciso provar meu valor para ser mantido(a) na vida de alguém.'},
+  {id:'tb13', tag:'faz', text:'Evito conflitos mesmo quando algo me incomoda de verdade.'},
+  {id:'tb14', tag:'busca', text:'Sinto atração por pessoas emocionalmente indisponíveis ou inconstantes.'},
+  {id:'tb15', tag:'padrao', text:'Consigo perceber quando repito, com pessoas diferentes, o mesmo problema de relacionamento.'},
+];
+const modBOpen = [
+  {id:'tb_o1', text:'Descreva o padrão que mais se repete nos seus relacionamentos (amorosos, familiares ou de amizade).'},
+  {id:'tb_o2', text:'O que você acha que as pessoas mais próximas diriam sobre como você ama ou se relaciona?'},
+];
+const modBTagLabels = {busca:'O que busca no outro', espera:'O que espera do outro', faz:'O que você faz na prática', padrao:'Padrão que se repete'};
+
+/* ======================= MÓDULO C ======================= */
+const modCQuestions = [
+  {id:'tc1', text:'Se o(a) {sombra} em você pudesse falar agora, o que ele(a) diria que está tentando te proteger?'},
+  {id:'tc2', text:'Desde quando você lembra de sentir essa parte agindo em você?'},
+  {id:'tc3', text:'O que aconteceria, na visão dessa parte, se ela parasse de agir assim?'},
+  {id:'tc4', text:'O que essa parte precisa ouvir de você hoje para começar a confiar e relaxar um pouco?'},
+  {id:'tc5', text:'Se você desse um nome carinhoso (não crítico) para essa parte, qual seria?'},
+];
+
+/* ======================= EXTRAÇÃO DO PDF DA FASE 1 ======================= */
+let extractedData = null;
+
+async function handlePdfUpload(file){
+  if(!file) return;
+  document.getElementById('uploadLabel').textContent = 'Lendo ' + file.name + '...';
+  try{
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+    let fullText = '';
+    for(let i=1; i<=pdf.numPages; i++){
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      fullText += content.items.map(it => it.str).join('\n') + '\n';
+    }
+    extractedData = parseFase1Text(fullText);
+    document.getElementById('uploadLabel').textContent = '✓ ' + file.name + ' lido com sucesso';
+    showConfirmBlock(extractedData);
+  }catch(err){
+    console.error('Erro ao ler PDF', err);
+    document.getElementById('warn-upload').style.display = 'block';
+    document.getElementById('uploadLabel').textContent = 'Clique ou arraste seu PDF da Fase 1 aqui';
+    skipToManual();
+  }
+}
+
+function parseFase1Text(text){
+  const data = {};
+  let m;
+  m = text.match(/Mapa de ([^\n]+)/); data.nome = m ? m[1].trim() : '';
+  m = text.match(/Apego (Seguro|Ansioso|Evitativo|Desorganizado)/i); data.apego = m ? m[1].toLowerCase() : '';
+
+  data.crencas = {};
+  ['Escassez','Merecimento','Pertencimento','Permiss[aã]o'].forEach(function(label){
+    const re = new RegExp(label.replace('[aã]','[aã]') + '\\s+(\\d+)%');
+    const mm = text.match(re);
+    if(mm){ const key = label.indexOf('Permiss')===0 ? 'Permissão' : label; data.crencas[key] = parseInt(mm[1],10); }
+  });
+  let domKey = null, domVal = -1;
+  Object.keys(data.crencas).forEach(function(k){ if(data.crencas[k] > domVal){ domVal = data.crencas[k]; domKey = k; } });
+  data.crencaDominante = domKey || '';
+  data.crencaDominantePct = domVal >= 0 ? domVal : null;
+
+  m = text.match(/arqu[ée]tipo reprimido do\(a\)\s+([A-ZÀ-Úa-zà-ú]+)/);
+  data.sombra = m ? m[1] : '';
+
+  const personaMatches = [...text.matchAll(/([A-ZÀ-Úa-zà-ú]+)\s+—\s+(\d+)%/g)];
+  data.persona = personaMatches.slice(0,3).map(function(mm){ return {nome: mm[1], pct: parseInt(mm[2],10)}; });
+
+  m = text.match(/COMECE POR AQUI\s*\n([^\n]+(?:\n[^\n]+)?)/);
+  data.comece = m ? m[1].replace(/\s+/g,' ').trim() : '';
+
+  data.openAnswers = {};
+  fase1OpenQuestions.forEach(function(q){
+    const idx = text.indexOf(q.text);
+    if(idx >= 0){
+      const rest = text.slice(idx + q.text.length);
+      const qm = rest.match(/"([^"]+)"/);
+      if(qm) data.openAnswers[q.id] = qm[1].replace(/\s*\n\s*/g, ' ').trim();
+    }
+  });
+
+  return data;
+}
+
+function showConfirmBlock(data){
+  document.getElementById('confirmBlock').style.display = 'block';
+  document.getElementById('f_nome').value = data.nome || '';
+  document.getElementById('f_apego').value = data.apego || 'seguro';
+  document.getElementById('f_crenca').value = data.crencaDominante || 'Escassez';
+  document.getElementById('f_sombra').value = data.sombra || '';
+  document.getElementById('f_comece').value = data.comece || '';
+
+  const persona = (data.persona||[]).map(function(p){ return p.nome; }).join(', ');
+  document.getElementById('anchorPreview').innerHTML = `
+    <div class="eyebrow">Identificamos no seu Mapa</div>
+    <p class="lead" style="margin:0;font-size:0.95rem;">
+      <strong>${data.nome||'(nome não identificado)'}</strong> · Apego ${data.apego ? data.apego[0].toUpperCase()+data.apego.slice(1) : '?'} ·
+      Crença dominante: ${data.crencaDominante||'?'} (${data.crencaDominantePct!=null ? data.crencaDominantePct+'%':'?'}) ·
+      Sombra: ${data.sombra||'?'} ${persona ? '· Persona: '+persona : ''}
+    </p>
+    <p class="lead" style="margin-top:8px;font-size:0.85rem;">Confira os campos abaixo e corrija se algo não bateu.</p>
+  `;
+  document.getElementById('btnIntroContinue').disabled = false;
+}
+
+function skipToManual(){
+  extractedData = extractedData || {};
+  document.getElementById('anchorPreview').innerHTML = `<p class="lead" style="margin:0;">Preencha manualmente os dados do Mapa da Fase 1.</p>`;
+  showConfirmBlock(extractedData);
+}
+
+/* ======================= FLUXO ======================= */
+let contextData = null;
+
+const steps = ['intro','1','2','3'];
+const progressLabels = ['Contexto','Módulo A','Módulo B','Módulo C'];
+function renderProgress(current){
+  document.getElementById('progressBar').innerHTML = progressLabels.map(function(l,i){
+    let cls='step'; if(i===current) cls+=' active'; else if(i<current) cls+=' done';
+    return `<div class="${cls}">${l}</div>`;
+  }).join('');
+}
+document.currentStepIdx = 0;
+function goToStep(i){
+  document.getElementById('screen-'+steps[document.currentStepIdx]).style.display='none';
+  document.currentStepIdx = i;
+  document.getElementById('screen-'+steps[i]).style.display='block';
+  renderProgress(i);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+renderProgress(0);
+
+function renderScale(name){
+  let html = '<div class="scale">';
+  for(let v=1; v<=5; v++){ html += `<input type="radio" name="${name}" id="${name}-${v}" value="${v}"><label for="${name}-${v}">${v}</label>`; }
+  html += '</div><div class="scale-caption"><span>Discordo totalmente</span><span>Concordo totalmente</span></div>';
+  return html;
+}
+
+function confirmAndStart(){
+  contextData = {
+    nome: document.getElementById('f_nome').value.trim() || 'Você',
+    apego: document.getElementById('f_apego').value,
+    crenca: document.getElementById('f_crenca').value,
+    sombra: document.getElementById('f_sombra').value.trim() || 'sua sombra',
+    comece: document.getElementById('f_comece').value.trim(),
+    openAnswers: (extractedData && extractedData.openAnswers) || {}
+  };
+
+  // Módulo A com placeholders substituídos
+  const hintQ = fase1OpenQuestions.find(function(q){ return q.id==='o1'; });
+  const hintAnswer = contextData.openAnswers['o1'];
+  document.getElementById('modAHint').innerHTML = hintAnswer
+    ? `<div class="quote-hint">Você mencionou no seu Mapa (sobre a infância): "${hintAnswer}"<br>Isso pode te ajudar a responder abaixo.</div>`
+    : '';
+  document.getElementById('quiz-modA').innerHTML = modAQuestions.map(function(q){
+    const txt = q.text.replace('{crenca}', contextData.crenca);
+    return `<div class="q-block"><div class="q-text">${txt}</div><textarea id="${q.id}" rows="3" placeholder="Escreva livremente..."></textarea></div>`;
+  }).join('');
+
+  // Módulo B
+  document.getElementById('quiz-modB-scale').innerHTML = modBQuestions.map(function(q){
+    return `<div class="q-block"><div class="q-text">${q.text}</div>${renderScale(q.id)}</div>`;
+  }).join('');
+  document.getElementById('quiz-modB-open').innerHTML = modBOpen.map(function(q){
+    return `<div class="q-block"><div class="q-text">${q.text}</div><textarea id="${q.id}" rows="3" placeholder="Escreva livremente..."></textarea></div>`;
+  }).join('');
+
+  // Módulo C
+  document.getElementById('modCHint').innerHTML = `<p class="lead" style="margin-bottom:18px;">No seu Mapa, a sombra identificada foi o arquétipo do(a) <strong>${contextData.sombra}</strong>. Vamos dialogar com essa parte.</p>`;
+  document.getElementById('quiz-modC').innerHTML = modCQuestions.map(function(q){
+    const txt = q.text.replace('{sombra}', contextData.sombra);
+    return `<div class="q-block"><div class="q-text">${txt}</div><textarea id="${q.id}" rows="3" placeholder="Escreva livremente..."></textarea></div>`;
+  }).join('');
+
+  goToStep(1);
+}
+
+function validateModB(){
+  const warn = document.getElementById('warn-2');
+  const allOk = modBQuestions.every(function(q){ return document.querySelector(`input[name="${q.id}"]:checked`); });
+  if(!allOk){ warn.style.display='block'; return; }
+  warn.style.display='none';
+  goToStep(3);
+}
+
+function getVal(id){ const el = document.querySelector(`input[name="${id}"]:checked`); return el ? parseInt(el.value,10) : 0; }
+function getTextVal(id){ const el = document.getElementById(id); const v = el?el.value.trim():''; return v || '(não respondido)'; }
+
+/* ======================= FINALIZAR E RENDERIZAR ======================= */
+let espelhoRecord = null;
+
+function finishEspelho(){
+  const modAAnswers = {};
+  modAQuestions.forEach(function(q){ modAAnswers[q.id] = getTextVal(q.id); });
+
+  const tagScores = {busca:0, espera:0, faz:0, padrao:0};
+  const tagMax = {busca:0, espera:0, faz:0, padrao:0};
+  modBQuestions.forEach(function(q){ tagScores[q.tag] += getVal(q.id); tagMax[q.tag] += 5; });
+  const tagPct = {};
+  Object.keys(tagScores).forEach(function(k){ tagPct[k] = Math.round(tagScores[k]/tagMax[k]*100); });
+  const modBOpenAnswers = {};
+  modBOpen.forEach(function(q){ modBOpenAnswers[q.id] = getTextVal(q.id); });
+
+  const modCAnswers = {};
+  modCQuestions.forEach(function(q){ modCAnswers[q.id] = getTextVal(q.id); });
+
+  espelhoRecord = { contextData, modAAnswers, tagPct, modBOpenAnswers, modCAnswers, savedAt: new Date().toISOString() };
+  renderResults(espelhoRecord);
+
+  document.getElementById('quizScreen').style.display='none';
+  document.getElementById('resultsScreen').style.display='block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderResults(rec){
+  document.getElementById('resultName').textContent = 'Espelho de ' + rec.contextData.nome;
+  document.getElementById('resultDate').textContent = new Date(rec.savedAt).toLocaleDateString('pt-BR', {day:'2-digit', month:'long', year:'numeric'});
+
+  document.getElementById('contextSummary').innerHTML = `
+    <p class="lead">Apego <strong>${rec.contextData.apego}</strong> · Crença dominante: <strong>${rec.contextData.crenca}</strong> · Sombra: <strong>${rec.contextData.sombra}</strong></p>
+    ${rec.contextData.comece ? `<div class="anchor-box"><div class="eyebrow">Ponto de partida (Fase 1)</div><p class="lead" style="margin:0;">${rec.contextData.comece}</p></div>` : ''}
+  `;
+
+  document.getElementById('resultModA').innerHTML = modAQuestions.map(function(q){
+    const txt = q.text.replace('{crenca}', rec.contextData.crenca);
+    return `<div class="quote-block"><div class="q">${txt}</div><div class="a">"${rec.modAAnswers[q.id]}"</div></div>`;
+  }).join('');
+
+  document.getElementById('resultModBBars').innerHTML = Object.keys(rec.tagPct).map(function(k){
+    return `<div class="bar-row"><div class="bar-label"><span>${modBTagLabels[k]}</span><span>${rec.tagPct[k]}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${rec.tagPct[k]}%"></div></div></div>`;
+  }).join('');
+  document.getElementById('resultModBOpen').innerHTML = modBOpen.map(function(q){
+    return `<div class="quote-block" style="margin-top:14px;"><div class="q">${q.text}</div><div class="a">"${rec.modBOpenAnswers[q.id]}"</div></div>`;
+  }).join('');
+
+  document.getElementById('resultModC').innerHTML = modCQuestions.map(function(q){
+    const txt = q.text.replace('{sombra}', rec.contextData.sombra);
+    return `<div class="quote-block"><div class="q">${txt}</div><div class="a">"${rec.modCAnswers[q.id]}"</div></div>`;
+  }).join('');
+}
+
+/* ======================= PDF (jsPDF nativo) ======================= */
+const PDF_PURPLE=[91,44,140], PDF_YELLOW=[201,151,31], PDF_YELLOW_BG=[253,243,217], PDF_TEXT=[26,26,26], PDF_MUTED=[92,92,92];
+
+function downloadEspelhoPDF(){
+  if(!espelhoRecord){ return; }
+  try{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'mm', format:'a4'});
+    const marginX=18, pageW=210, bottomLimit=278, contentW=pageW-marginX*2;
+    let y = 22;
+    function checkBreak(h){ if(y+h>bottomLimit){ doc.addPage(); y=22; } }
+    function setColor(c){ doc.setTextColor(c[0],c[1],c[2]); }
+    function eyebrow(t){ checkBreak(7); doc.setFont('helvetica','bold'); doc.setFontSize(8.5); setColor(PDF_YELLOW); doc.text(t.toUpperCase(), marginX, y); y+=6; }
+    function title(t){ checkBreak(9); doc.setFont('times','normal'); doc.setFontSize(15); setColor(PDF_PURPLE); doc.text(t, marginX, y); y+=9; }
+    function paragraph(t, opts){ opts=opts||{}; doc.setFont('helvetica', opts.bold?'bold':'normal'); doc.setFontSize(opts.size||10); setColor(opts.color||PDF_TEXT);
+      const lines = doc.splitTextToSize(String(t), opts.width||contentW);
+      lines.forEach(function(l){ checkBreak(5.2); doc.text(l, marginX, y); y+=5.2; });
+      y += (opts.after!==undefined?opts.after:4);
+    }
+    function divider(){ checkBreak(8); doc.setDrawColor(PDF_YELLOW[0],PDF_YELLOW[1],PDF_YELLOW[2]); doc.setLineWidth(0.7); doc.line(marginX,y,marginX+contentW,y); y+=9; }
+    function qa(q, a){ paragraph(q, {size:9, color:PDF_YELLOW, bold:true, after:2}); paragraph('"'+a+'"', {size:10, after:6}); }
+    function bar(label, pct){ checkBreak(11); doc.setFont('helvetica','normal'); doc.setFontSize(10); setColor(PDF_TEXT); doc.text(label, marginX, y);
+      doc.setFont('helvetica','bold'); setColor(PDF_PURPLE); const pt=pct+'%'; doc.text(pt, marginX+contentW-doc.getTextWidth(pt), y); y+=3;
+      doc.setFillColor(238,238,238); doc.roundedRect(marginX,y,contentW,3,1,1,'F');
+      doc.setFillColor(PDF_YELLOW[0],PDF_YELLOW[1],PDF_YELLOW[2]); doc.roundedRect(marginX,y,contentW*Math.max(pct,2)/100,3,1,1,'F'); y+=9;
+    }
+    function anchorBox(label, body){ doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
+      const lines = doc.splitTextToSize(body, contentW-14); const boxH = 12+lines.length*5.2+4; checkBreak(boxH+4);
+      doc.setFillColor(PDF_YELLOW_BG[0],PDF_YELLOW_BG[1],PDF_YELLOW_BG[2]); doc.setDrawColor(PDF_YELLOW[0],PDF_YELLOW[1],PDF_YELLOW[2]);
+      doc.roundedRect(marginX,y,contentW,boxH,2,2,'FD');
+      doc.setFont('helvetica','bold'); doc.setFontSize(8); setColor(PDF_PURPLE); doc.text(label.toUpperCase(), marginX+6, y+7);
+      doc.setFont('helvetica','normal'); doc.setFontSize(10.5); setColor(PDF_TEXT);
+      let ly=y+14; lines.forEach(function(l){ doc.text(l, marginX+6, ly); ly+=5.2; }); y += boxH+8;
+    }
+
+    const rec = espelhoRecord;
+    doc.setFont('helvetica','bold'); doc.setFontSize(9); setColor(PDF_PURPLE); doc.text('SEU APROFUNDAMENTO', marginX, y); y+=9;
+    doc.setFont('times','normal'); doc.setFontSize(24); setColor(PDF_PURPLE); doc.text('Espelho de ' + rec.contextData.nome, marginX, y); y+=8;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); setColor(PDF_MUTED);
+    doc.text(new Date(rec.savedAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}), marginX, y); y+=4;
+    doc.setDrawColor(PDF_YELLOW[0],PDF_YELLOW[1],PDF_YELLOW[2]); doc.setLineWidth(1); doc.line(marginX,y,marginX+contentW,y); y+=12;
+
+    eyebrow('Contexto (Fase 1)'); title('De onde partimos');
+    paragraph('Apego ' + rec.contextData.apego + ' · Crença dominante: ' + rec.contextData.crenca + ' · Sombra: ' + rec.contextData.sombra, {after:6});
+    if(rec.contextData.comece){ anchorBox('Ponto de partida (Fase 1)', rec.contextData.comece); }
+    divider();
+
+    eyebrow('Módulo A'); title('Linha do Tempo de Crenças');
+    modAQuestions.forEach(function(q){ qa(q.text.replace('{crenca}', rec.contextData.crenca), rec.modAAnswers[q.id]); });
+    divider();
+
+    eyebrow('Módulo B'); title('Espelho dos Relacionamentos');
+    Object.keys(rec.tagPct).forEach(function(k){ bar(modBTagLabels[k], rec.tagPct[k]); });
+    y += 2;
+    modBOpen.forEach(function(q){ qa(q.text, rec.modBOpenAnswers[q.id]); });
+    divider();
+
+    eyebrow('Módulo C'); title('Diálogo com a Sombra');
+    modCQuestions.forEach(function(q){ qa(q.text.replace('{sombra}', rec.contextData.sombra), rec.modCAnswers[q.id]); });
+    divider();
+
+    paragraph('Este material é um instrumento de autoconhecimento guiado para uso em processo de mentoria — as respostas são registradas na íntegra, sem interpretações automáticas adicionais.', {size:8, color:PDF_MUTED, after:0});
+
+    doc.save('espelho-fase2-' + rec.contextData.nome.replace(/\s+/g,'-').toLowerCase() + '.pdf');
+  }catch(err){
+    console.error('Erro ao gerar PDF do Espelho', err);
+    alert('Não consegui gerar o PDF agora. Tente novamente.');
+  }
+}
+</script>
+</body>
+</html>
